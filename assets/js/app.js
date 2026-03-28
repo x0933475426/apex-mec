@@ -6,10 +6,39 @@
 'use strict';
 
 /* ──────────────────────────────────────────
+   VIDEO CONFIG  ← 只需修改這裡即可啟用影片
+   ────────────────────────────────────────
+   將 url 填入後，系統自動識別 YouTube / Vimeo / MP4：
+
+   YouTube 範例：
+     url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+     url: 'https://youtu.be/dQw4w9WgXcQ'
+
+   Vimeo 範例：
+     url: 'https://vimeo.com/123456789'
+
+   本機 / CDN MP4 範例：
+     url: 'assets/video/brand.mp4'
+     url: 'https://cdn.example.com/brand.mp4'
+
+   留空（''）= 顯示佔位框架
+─────────────────────────────────────────── */
+const VIDEO_CONFIG = {
+  url: '',          // ← 填入影片網址
+  autoplay: true,   // Modal 開啟後自動播放
+  title: 'APEX MEC Brand Video',
+};
+
+/* ──────────────────────────────────────────
    1. LANGUAGE DATA
 ─────────────────────────────────────────── */
 const LANG = {
   en: {
+    /* Video */
+    hero_cta_video:          'Watch Our Story',
+    video_placeholder_title: 'Brand Video Coming Soon',
+    video_placeholder_desc:  'Add your video URL to VIDEO_CONFIG in assets/js/app.js',
+
     /* Nav */
     nav_home:         'Home',
     nav_capabilities: 'Team',
@@ -125,6 +154,11 @@ const LANG = {
   },
 
   zh: {
+    /* Video */
+    hero_cta_video:          '觀看形象影片',
+    video_placeholder_title: '形象影片即將上線',
+    video_placeholder_desc:  '請將影片網址填入 assets/js/app.js 的 VIDEO_CONFIG',
+
     /* Nav */
     nav_home:         '首頁',
     nav_capabilities: '團隊',
@@ -298,7 +332,88 @@ function toggleTheme() {
 }
 
 /* ──────────────────────────────────────────
-   5. NAV SCROLL BEHAVIOR
+   5. VIDEO MODAL
+─────────────────────────────────────────── */
+function buildVideoEmbed() {
+  const url = VIDEO_CONFIG.url.trim();
+  if (!url) return null;
+
+  const ap = VIDEO_CONFIG.autoplay ? 1 : 0;
+
+  // YouTube
+  const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (ytMatch) {
+    const id = ytMatch[1];
+    return `<iframe
+      src="https://www.youtube.com/embed/${id}?autoplay=${ap}&rel=0&modestbranding=1"
+      title="${VIDEO_CONFIG.title}"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen></iframe>`;
+  }
+
+  // Vimeo
+  const vmMatch = url.match(/vimeo\.com\/(\d+)/);
+  if (vmMatch) {
+    const id = vmMatch[1];
+    return `<iframe
+      src="https://player.vimeo.com/video/${id}?autoplay=${ap}&title=0&byline=0&portrait=0"
+      title="${VIDEO_CONFIG.title}"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen></iframe>`;
+  }
+
+  // MP4 / direct file
+  if (url.match(/\.(mp4|webm|ogg)(\?|$)/i)) {
+    return `<video controls ${ap ? 'autoplay' : ''} playsinline>
+      <source src="${url}" type="video/mp4">
+    </video>`;
+  }
+
+  return null;
+}
+
+function openVideoModal() {
+  const modal       = document.getElementById('video-modal');
+  const placeholder = document.getElementById('video-placeholder');
+  const playerWrap  = document.getElementById('video-player-wrap');
+
+  const embed = buildVideoEmbed();
+  if (embed) {
+    playerWrap.innerHTML  = embed;
+    playerWrap.style.display = '';
+    placeholder.style.display = 'none';
+  } else {
+    playerWrap.style.display  = 'none';
+    placeholder.style.display = '';
+  }
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', handleVideoEsc);
+}
+
+function closeVideoModal() {
+  const modal      = document.getElementById('video-modal');
+  const playerWrap = document.getElementById('video-player-wrap');
+
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  document.removeEventListener('keydown', handleVideoEsc);
+
+  // Stop playback by clearing the player HTML after transition
+  setTimeout(() => { playerWrap.innerHTML = ''; }, 350);
+}
+
+function closeVideoModalOnBackdrop(e) {
+  if (e.target === document.getElementById('video-modal')) closeVideoModal();
+}
+
+function handleVideoEsc(e) {
+  if (e.key === 'Escape') closeVideoModal();
+}
+
+/* ──────────────────────────────────────────
+   6. NAV SCROLL BEHAVIOR
 ─────────────────────────────────────────── */
 function initNav() {
   const navbar = document.getElementById('navbar');
@@ -327,7 +442,7 @@ function initNav() {
 }
 
 /* ──────────────────────────────────────────
-   6. SCROLL ANIMATIONS
+   7. SCROLL ANIMATIONS
 ─────────────────────────────────────────── */
 function initScrollAnimations() {
   const observer = new IntersectionObserver((entries) => {
@@ -343,7 +458,7 @@ function initScrollAnimations() {
 }
 
 /* ──────────────────────────────────────────
-   7. COUNTUP ANIMATIONS
+   8. COUNTUP ANIMATIONS
 ─────────────────────────────────────────── */
 function initCountUp() {
   const kpiSection = document.getElementById('kpi');
@@ -406,7 +521,7 @@ function animateCounter(id, target, suffix, decimals, duration) {
 }
 
 /* ──────────────────────────────────────────
-   8. CHART.JS INITIALIZATION
+   9. CHART.JS INITIALIZATION
 ─────────────────────────────────────────── */
 function getChartColors() {
   const isDark = currentTheme === 'dark';
@@ -604,7 +719,7 @@ function updateChartLabels() {
 }
 
 /* ──────────────────────────────────────────
-   9. INIT
+   10. INIT
 ─────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   initNav();

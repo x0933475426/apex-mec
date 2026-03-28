@@ -84,6 +84,11 @@
         <i class="fa-solid fa-chart-line"></i>
         <span data-i18n="hero_cta2">View KPI Dashboard</span>
       </a>
+      <button class="btn-video" onclick="openVideoModal()" aria-label="Play brand video">
+        <span class="btn-video-ring"></span>
+        <i class="fa-solid fa-play btn-video-icon"></i>
+        <span data-i18n="hero_cta_video">Watch Our Story</span>
+      </button>
     </div>
 
     <!-- KPI Ticker -->
@@ -551,6 +556,32 @@
 <!-- ══════════════════════════════════════
      SCRIPTS
 ══════════════════════════════════════ -->
+<!-- Video Modal -->
+<div id="video-modal" class="video-modal" role="dialog" aria-modal="true" aria-label="Brand video" onclick="closeVideoModalOnBackdrop(event)">
+  <div class="video-modal-inner">
+    <button class="video-modal-close" onclick="closeVideoModal()" aria-label="Close video">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <!-- Placeholder shown when no video is configured -->
+    <div id="video-placeholder" class="video-placeholder">
+      <div class="video-placeholder-icon">
+        <i class="fa-solid fa-film"></i>
+      </div>
+      <p class="video-placeholder-title" data-i18n="video_placeholder_title">Brand Video Coming Soon</p>
+      <p class="video-placeholder-desc" data-i18n="video_placeholder_desc">
+        Add your video URL to <code>VIDEO_CONFIG</code> in <code>assets/js/app.js</code>
+      </p>
+      <div class="video-placeholder-hint">
+        <span>YouTube</span><span>Vimeo</span><span>MP4</span>
+      </div>
+    </div>
+
+    <!-- Actual player (injected by JS when URL is set) -->
+    <div id="video-player-wrap" class="video-player-wrap" style="display:none;"></div>
+  </div>
+</div>
+
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <!-- App logic -->

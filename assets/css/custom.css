@@ -787,6 +787,199 @@ footer {
 #kpi          { background: var(--bg-secondary); }
 
 /* ---------- Animations ---------- */
+/* ─────────────────────────────────
+   VIDEO PLAY BUTTON
+───────────────────────────────── */
+.btn-video {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.btn-video:hover { color: var(--accent-primary); }
+.btn-video:hover .btn-video-ring { transform: scale(1.15); border-color: var(--accent-primary); }
+
+.btn-video-ring {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.25s;
+}
+
+/* Pulsing halo */
+.btn-video-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-primary);
+  opacity: 0;
+  animation: video-halo 2.4s ease-out infinite;
+}
+
+.btn-video-icon {
+  font-size: 0.75rem;
+  margin-left: 2px; /* optical centre for play triangle */
+  color: inherit;
+}
+
+@keyframes video-halo {
+  0%   { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1.5);  opacity: 0; }
+}
+
+/* ─────────────────────────────────
+   VIDEO MODAL
+───────────────────────────────── */
+.video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+
+  /* Hidden state */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.video-modal.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.video-modal-inner {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+}
+
+.video-modal.open .video-modal-inner {
+  transform: scale(1) translateY(0);
+}
+
+.video-modal-close {
+  position: absolute;
+  top: 0.75rem; right: 0.75rem;
+  z-index: 10;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.video-modal-close:hover { background: rgba(255,255,255,0.15); transform: scale(1.1); }
+
+/* 16:9 responsive video wrapper */
+.video-player-wrap {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 */
+  height: 0;
+  background: #000;
+}
+.video-player-wrap iframe,
+.video-player-wrap video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Placeholder (no video configured yet) */
+.video-placeholder {
+  padding: 4rem 2rem;
+  text-align: center;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.video-placeholder-icon {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--accent-glow);
+  border: 2px dashed var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.75rem;
+  color: var(--accent-primary);
+  margin-bottom: 0.5rem;
+}
+
+.video-placeholder-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary) !important;
+}
+
+.video-placeholder-desc {
+  font-size: 0.875rem;
+  color: var(--text-muted) !important;
+  max-width: 380px;
+}
+
+.video-placeholder-desc code {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.8rem;
+  color: var(--accent-cyan);
+  font-family: 'Courier New', monospace;
+}
+
+.video-placeholder-hint {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.video-placeholder-hint span {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: translateY(0); }
